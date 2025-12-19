@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<h1>Wypożyczenia</h1>
+
+<ul>
+    {% for w in wypozyczenia %}
+        <li>
+            {{ w.samochod }} |
+            {{ w.data_od }} – {{ w.data_do }}
+        </li>
+    {% endfor %}
+</ul>
+<body>
+
+</body>
+</html>

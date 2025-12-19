@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Moje wypożyczenia</title>
+</head>
+<body>
+
+<h1>Moje wypożyczenia</h1>
+
+<ul>
+{% for w in wypozyczenia %}
+    <li>
+        <strong>{{ w.samochod }}</strong><br>
+
+        oddział: {{ w.samochod.oddzial }}<br>
+        data start: {{ w.data_start }}<br>
+
+        {% if w.data_koniec %}
+            data koniec: {{ w.data_koniec }}<br>
+        {% endif %}
+
+        czas: {{ w.czas_sekundy }} s<br>
+
+        {% for p in platnosci %}
+            {% if p.samochod == w.samochod and p.data >= w.data_start %}
+                cena: {{ p.kwota }} zł
+            {% endif %}
+        {% endfor %}
+    </li>
+    <hr>
+{% empty %}
+    <li>Brak wypożyczeń</li>
+{% endfor %}
+</ul>
+
+<hr>
+
+<h3>Łącznie wydałeś: {{ suma }} zł</h3>
+
+<p><a href="/samochody/">← powrót</a></p>
+
+</body>
+</html>

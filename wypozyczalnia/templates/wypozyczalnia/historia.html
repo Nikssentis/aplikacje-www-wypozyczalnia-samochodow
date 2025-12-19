@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Historia wypożyczeń</title>
+</head>
+<body>
+    <h1>Historia wypożyczeń</h1>
+
+    <ul>
+        {% for h in historia %}
+                <li>
+                    {{ h.samochod }} |
+                    oddział: {{ h.samochod.oddzial }} |
+                    użytkownik: {{ h.user|default:"ADMIN" }} |
+                    start: {{ h.data_start }}
+
+                    {% if h.data_koniec %}
+                        | koniec: {{ h.data_koniec }}
+                    {% else %}
+                        | w trakcie
+                    {% endif %}
+
+                    | czas: {{ h.czas_sekundy }} s
+
+                    {% for p in platnosci %}
+                        {% if p.samochod == h.samochod and p.user == h.user and p.data >= h.data_start %}
+                            | cena: {{ p.kwota }} zł
+                        {% endif %}
+                    {% endfor %}
+                </li>
+        {% endfor %}
+    </ul>
+
+    <p><a href="/samochody/">← powrót</a></p>
+</body>
+</html>

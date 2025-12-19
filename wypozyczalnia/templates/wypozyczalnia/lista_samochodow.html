@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lista samochodów</title>
+</head>
+<body>
+
+<h1>Samochody</h1>
+
+<form method="get">
+    <label>Oddział:</label>
+    <select name="oddzial" onchange="this.form.submit()">
+        <option value="">wszystkie</option>
+        {% for o in oddzialy %}
+            <option value="{{ o.id }}"
+                {% if o.id|stringformat:"s" == wybrany_oddzial %}
+                    selected
+                {% endif %}
+            >
+                {{ o.miasto }} – {{ o.adres }}
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+<p>
+    <a href="/samochody/">samochody</a> |
+    <a href="/historia/">historia wypożyczeń</a>
+
+    {% if user.is_authenticated and user.is_staff %}
+        | <a href="/moje-wypozyczenia/">moje wypożyczenia</a>
+        | <form method="post" action="/logout/" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">wyloguj</button>
+          </form>
+
+    {% elif user.is_authenticated and user.klient %}
+        | <a href="/moje-wypozyczenia/">moje wypożyczenia</a>
+        | <form method="post" action="/logout/" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">wyloguj</button>
+          </form>
+
+    {% elif user.is_authenticated %}
+    | <form method="post" action="/logout/" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit">wyloguj</button>
+      </form>
+
+    {% else %}
+        | <a href="/login/">zaloguj</a>
+    {% endif %}
+</p>
+
+<ul>
+{% for s in samochody %}
+    <li>
+        {{ s.marka }} {{ s.model }} ({{ s.rok }}) – {{ s.get_status_display }}<br>
+        Oddział: {{ s.oddzial }}
+
+        {% if s.status == 'dostepny' %}
+
+            {% if user.is_authenticated and user.is_staff %}
+                <form action="/samochody/zmien/{{ s.id }}/" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <select name="czas">
+                        <option value="30">30 s</option>
+                        <option value="60">60 s</option>
+                        <option value="120">120 s</option>
+                    </select>
+                    <button type="submit">wypożycz</button>
+                </form>
+
+            {% elif user.is_authenticated and user.klient %}
+                <form action="/samochody/zmien/{{ s.id }}/" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <select name="czas">
+                        <option value="30">30 s</option>
+                        <option value="60">60 s</option>
+                        <option value="120">120 s</option>
+                    </select>
+                    <button type="submit">wypożycz</button>
+                </form>
+
+            {% else %}
+                — brak uprawnień
+            {% endif %}
+
+        {% else %}
+            — zajęty
+        {% endif %}
+    </li>
+{% endfor %}
+</ul>
+
+</body>
+</html>
